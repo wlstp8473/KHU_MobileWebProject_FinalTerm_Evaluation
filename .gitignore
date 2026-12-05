@@ -1,0 +1,98 @@
+# ==========================================
+# FinalTerm Project - Global Git Ignore
+# ==========================================
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE configurations
+.idea/
+.vscode/
+*.iml
+
+# Python environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python build and coverage
+*.egg-info/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+local.properties
+secrets/
+credentials/
+service-account*.json
+firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Django database
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Django uploaded media
+/Service_System/media/*
+!/Service_System/media/images/
+/Service_System/media/images/*
+!/Service_System/media/images/default_error.png
+
+# Django collected static files
+/Service_System/staticfiles/
+
+# AI models
+*.pt
+*.pth
+*.onnx
+*.task
+*.tflite
+
+# Experiment outputs
+runs/
+results/
+artifacts/
+*.log
+
+# Local video recordings
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Firebase client configuration
+google-services.json
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+~$*
+
