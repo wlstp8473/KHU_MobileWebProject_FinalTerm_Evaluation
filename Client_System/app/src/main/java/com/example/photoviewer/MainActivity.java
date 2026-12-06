@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -50,8 +51,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.google.firebase.messaging.FirebaseMessaging;
+
 public class MainActivity extends AppCompatActivity {
-    private static final boolean USE_CLOUD = true; // 로컬 Django: False, PythonAnywhere: True로 설정
+    private static final boolean USE_CLOUD = false; // 로컬 Django: false, PythonAnywhere: true로 설정
 
     private static final String LOCAL_POST_URL =
             "http://10.0.2.2:8000/api_root/Post/";
@@ -120,6 +123,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // Firebase FCM 사전 기술 검증
+        requestNotificationPermission();
+        fetchFcmToken();
+
         textView = findViewById(R.id.textView);
         btnLoad = findViewById(R.id.btn_load);
         btnSave = findViewById(R.id.btn_save);
@@ -209,6 +217,48 @@ public class MainActivity extends AppCompatActivity {
             if (savedInstanceState.getBoolean("composerOpen")) showUploadDialog();
         }
     }
+
+    //알림 권한 요청 메서드 추가
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        5604
+                );
+            }
+        }
+    }
+
+    //FCM 토큰 발급 메서드 추가
+    private void fetchFcmToken() {
+
+        FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(task -> {
+
+                    if (!task.isSuccessful()) {
+                        Log.e(
+                                "FCM_TEST",
+                                "FCM token retrieval failed",
+                                task.getException()
+                        );
+                        return;
+                    }
+
+                    String token = task.getResult();
+
+                    Log.i("FCM_TEST", "FCM token received successfully");
+                    Log.i("FCM_TEST", "Token length: " + token.length());
+                });
+    }
+
 
     private void requestNetworkAction(Runnable action) {
         if (busy) return;
