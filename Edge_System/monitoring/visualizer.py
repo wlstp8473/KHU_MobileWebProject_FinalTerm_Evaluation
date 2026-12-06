@@ -1,4 +1,3 @@
-
 import cv2
 
 
@@ -155,7 +154,7 @@ def draw_monitoring_frame(
             color
         ),
         (
-            f"Frame: {frame_index}/{total_frames}"
+            f"Frame: {frame_index}/{total_frames if total_frames is not None else 'LIVE'}"
             f" | Time: {timestamp:.2f}s",
             (255, 255, 255)
         ),
@@ -200,3 +199,182 @@ def draw_monitoring_frame(
         )
 
     return output
+
+#시각화 기능 추가
+FALL_STATE_COLORS = {
+    "NORMAL": (0, 255, 0),
+    "FALL_CANDIDATE": (0, 255, 255),
+    "UNKNOWN": (180, 180, 180),
+    "FALL_SUSPECTED": (0, 0, 255)
+}
+
+POSE_CONNECTIONS = [
+    (11, 12),
+    (11, 13), (13, 15),
+    (12, 14), (14, 16),
+    (11, 23), (12, 24),
+    (23, 24),
+    (23, 25), (25, 27),
+    (24, 26), (26, 28)
+]
+
+
+def draw_fall_monitoring_frame(
+    frame,
+    pose_result,
+    features,
+    fall_state,
+    reason,
+    candidate_duration,
+    event_count,
+    event_created
+):
+
+    import math
+
+    height, width = frame.shape[:2]
+
+    color = FALL_STATE_COLORS[fall_state]
+
+    # 1. Draw pose skeleton
+    if pose_result.pose_landmarks:
+
+        landmarks = pose_result.pose_landmarks[0]
+
+        points = []
+
+        for p in landmarks:
+
+            visible = (
+                p.visibility is not None
+                and p.visibility >= 0.5
+                and math.isfinite(p.x)
+                and math.isfinite(p.y)
+            )
+
+            points.append(
+                (
+                    int(p.x * width),
+                    int(p.y * height)
+                )
+                if visible else None
+            )
+
+        for a, b in POSE_CONNECTIONS:
+
+            if (
+                points[a] is not None
+                and points[b] is not None
+            ):
+
+                cv2.line(
+                    frame,
+                    points[a],
+                    points[b],
+                    (255, 255, 0),
+                    3
+                )
+
+        for point in points:
+
+            if point is not None:
+
+                cv2.circle(
+                    frame,
+                    point,
+                    5,
+                    (0, 0, 255),
+                    -1
+                )
+
+    # 2. F2 status panel
+    panel_x = width - 850
+
+    cv2.rectangle(
+        frame,
+        (panel_x, 10),
+        (width - 10, 310),
+        (0, 0, 0),
+        -1
+    )
+
+    lines = [
+        (
+            "5604 | F2 Fall Monitoring",
+            (255, 255, 255)
+        ),
+        (
+            f"Fall State: {fall_state}",
+            color
+        ),
+        (
+            f"Reason: {reason}",
+            color
+        ),
+        (
+            f"Torso 3D: {features['torso_3d']:.2f} deg"
+            f" | Ratio: {features['aspect_ratio']:.3f}",
+            (255, 255, 255)
+        ),
+        (
+            f"Hip L/R: {features['left_hip']:.1f}"
+            f" / {features['right_hip']:.1f}",
+            (255, 255, 255)
+        ),
+        (
+            f"Knee L/R: {features['left_knee']:.1f}"
+            f" / {features['right_knee']:.1f}",
+            (255, 255, 255)
+        ),
+        (
+            f"Duration: {candidate_duration:.2f}s"
+            f" | Events: {event_count}",
+            (255, 255, 255)
+        )
+    ]
+
+    for index, (line, text_color) in enumerate(lines):
+
+        cv2.putText(
+            frame,
+            line,
+            (panel_x + 15, 43 + index * 41),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.8,
+            text_color,
+            2
+        )
+
+    # 3. Fall suspected warning border
+    if fall_state == "FALL_SUSPECTED":
+
+        cv2.rectangle(
+            frame,
+            (0, 0),
+            (width - 1, height - 1),
+            (0, 0, 255),
+            5
+        )
+
+    # 4. New event notification
+    if event_created:
+
+        cv2.rectangle(
+            frame,
+            (panel_x, 325),
+            (width - 10, 385),
+            (0, 0, 255),
+            -1
+        )
+
+        cv2.putText(
+            frame,
+            "EVENT: FALL_SUSPECTED",
+            (panel_x + 15, 367),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1.1,
+            (255, 255, 255),
+            3
+        )
+
+    return frame
