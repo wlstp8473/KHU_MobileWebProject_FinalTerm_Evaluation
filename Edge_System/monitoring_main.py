@@ -1,5 +1,6 @@
 import argparse
 import csv
+import os
 import time
 from collections import Counter
 from contextlib import ExitStack
@@ -22,6 +23,7 @@ from monitoring.pose_features import extract_features
 from monitoring.pose_classifier import PoseClassifier
 from monitoring.fall_state_tracker import FallStateTracker
 from monitoring.event_manager import EventManager
+from monitoring.event_uploader import EventUploader
 from monitoring.latest_frame_capture import LatestFrameCapture
 
 
@@ -82,6 +84,8 @@ def parse_args():
         )
     )
 
+    parser.add_argument("--upload", action="store_true",
+                        help="Enable HTTP event upload")
     args = parser.parse_args()
     if args.camera is not None and args.camera < 0:
         parser.error("--camera must be non-negative")
@@ -91,6 +95,11 @@ def parse_args():
 def main():
 
     args = parse_args()
+
+    if args.upload and not (
+        os.getenv("MONITORING_API_URL") and os.getenv("MONITORING_API_TOKEN")
+    ):
+        raise RuntimeError("Upload requires MONITORING_API_URL and MONITORING_API_TOKEN")
 
     torch.set_num_threads(args.threads)
 
@@ -222,6 +231,7 @@ def main():
 
     event_fields = [
         "event_id",
+        "occurred_at",
         "event_type",
         "frame",
         "time_sec",
@@ -240,7 +250,15 @@ def main():
         "capture_to_event_ms"
     ]
 
+    uploader = None
     try:
+        if args.upload:
+            uploader = EventUploader(
+                os.environ["MONITORING_API_URL"],
+                os.environ["MONITORING_API_TOKEN"],
+                run_dir / "uploads.csv"
+            )
+            resources.callback(uploader.close)
 
         pose_detector = PoseDetector(args.pose_weights)
         resources.callback(pose_detector.close)
@@ -547,6 +565,7 @@ def main():
 
                     event_writer.writerow({
                         "event_id": f1_event["event_id"],
+                        "occurred_at": f1_event["occurred_at"],
                         "capture_sequence": capture_sequence,
                         "capture_to_event_ms": f1_latency,
                         "description": f1_event["description"],
@@ -564,6 +583,8 @@ def main():
                     })
 
                     event_file.flush()
+                    if uploader is not None:
+                        uploader.submit(f1_event, image_path)
 
                     print(
                         "[EVENT] RESTRICTED_ENTRY"
@@ -607,6 +628,8 @@ def main():
                     })
 
                     event_file.flush()
+                    if uploader is not None:
+                        uploader.submit(f2_event, image_path)
 
                     print(
                         "[EVENT] FALL_SUSPECTED"
@@ -837,6 +860,17 @@ def main():
         f"Saved event CSV: {events_csv}",
         f"Saved summary: {summary_file}"
     ])
+
+    summary.append(f"Upload enabled: {args.upload}")
+    if uploader is not None:
+        stats = uploader.stats
+        summary.extend([
+            f"Upload submitted: {stats['submitted']}",
+            f"Upload succeeded: {stats['succeeded']}",
+            f"Upload failed: {stats['failed']}",
+            f"Upload accounting matched: {stats['submitted'] == stats['succeeded'] + stats['failed']}",
+            f"Saved upload CSV: {run_dir / 'uploads.csv'}"
+        ])
 
     text = "\n".join(summary)
 

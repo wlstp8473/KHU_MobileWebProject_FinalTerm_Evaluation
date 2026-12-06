@@ -1,6 +1,6 @@
-
 import unittest
 from uuid import UUID
+from datetime import datetime, timezone
 
 from monitoring.event_manager import EventManager
 
@@ -76,6 +76,14 @@ class TestEventManager(unittest.TestCase):
             self.manager.total_events,
             2
         )
+
+    def test_occurred_at_is_aware_utc(self):
+        before = datetime.now(timezone.utc)
+        event = self.manager.create_event("FALL_SUSPECTED", 1, 0, "test")
+        after = datetime.now(timezone.utc)
+        occurred = datetime.fromisoformat(event["occurred_at"])
+        self.assertEqual(occurred.utcoffset(), timezone.utc.utcoffset(None))
+        self.assertTrue(before <= occurred <= after)
 
     def test_invalid_event_type(self):
 

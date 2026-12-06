@@ -221,3 +221,6 @@ __marimo__/
 
 # User uploaded media files
 media/images/2026/
+
+# Private monitoring evidence
+/private_media/

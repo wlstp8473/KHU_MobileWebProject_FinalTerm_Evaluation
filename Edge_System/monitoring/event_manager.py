@@ -1,5 +1,5 @@
-
 from collections import Counter
+from datetime import datetime, timezone
 from uuid import uuid4
 
 
@@ -40,6 +40,7 @@ class EventManager:
             "event_type": event_type,
             "frame": frame_index,
             "time_sec": round(timestamp, 4),
+            "occurred_at": datetime.now(timezone.utc).isoformat(),
             "description": description
         }
 
