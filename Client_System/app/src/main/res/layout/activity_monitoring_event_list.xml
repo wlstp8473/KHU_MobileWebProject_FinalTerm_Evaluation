@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/monitoring_event_list_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/monitoring_background"
+    android:orientation="vertical">
+
+    <!-- ================================== -->
+    <!-- 1. 상단 헤더 -->
+    <!-- ================================== -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/monitoring_event_list_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/monitoring_back"
+            android:padding="12dp"
+            android:src="@drawable/ic_monitoring_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="@string/monitoring_event_list_title"
+            android:textColor="@color/monitoring_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/monitoring_event_list_refresh"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/monitoring_refresh"
+            android:padding="12dp"
+            android:src="@drawable/ic_monitoring_refresh" />
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/monitoring_border" />
+
+    <!-- ================================== -->
+    <!-- 2. 이벤트 필터 영역 -->
+    <!-- ================================== -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="16dp"
+        app:cardBackgroundColor="@color/monitoring_surface"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="1dp"
+        app:strokeColor="@color/monitoring_border"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/monitoring_filter_title"
+                android:textColor="@color/monitoring_text_primary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <!-- 이벤트 유형 필터 -->
+            <TextView
+                android:id="@+id/monitoring_event_type_filter_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:labelFor="@id/monitoring_event_type_filter"
+                android:text="@string/monitoring_filter_event_type"
+                android:textColor="@color/monitoring_text_secondary"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/monitoring_event_type_filter"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:entries="@array/monitoring_event_type_options"
+                android:spinnerMode="dropdown" />
+
+            <!-- 확인 상태 필터 -->
+            <TextView
+                android:id="@+id/monitoring_event_status_filter_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:labelFor="@id/monitoring_event_status_filter"
+                android:text="@string/monitoring_filter_status"
+                android:textColor="@color/monitoring_text_secondary"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/monitoring_event_status_filter"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:entries="@array/monitoring_event_status_options"
+                android:spinnerMode="dropdown" />
+
+            <!-- 필터 초기화 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/monitoring_event_list_reset"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/monitoring_filter_reset"
+                android:textAllCaps="false"
+                android:textColor="@color/monitoring_primary"
+                android:textSize="14sp"
+                app:strokeColor="@color/monitoring_primary"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- ================================== -->
+    <!-- 3. 조회 결과 건수 및 정렬 정보 -->
+    <!-- ================================== -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/monitoring_event_list_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/monitoring_event_result_placeholder"
+            android:textColor="@color/monitoring_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="조회 결과: 2건" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/monitoring_event_sort_latest"
+            android:textColor="@color/monitoring_text_secondary"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+    <!-- ================================== -->
+    <!-- 4. 이벤트 목록 및 화면 상태 -->
+    <!-- ================================== -->
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- 이벤트 RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/monitoring_event_list_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
+            android:clipToPadding="false"
+            tools:itemCount="2"
+            tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_monitoring_event" />
+
+        <!-- 로딩 상태 -->
+        <LinearLayout
+            android:id="@+id/monitoring_event_list_loading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/monitoring_background"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/monitoring_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/monitoring_event_list_loading"
+                android:textColor="@color/monitoring_text_secondary"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <!-- 빈 데이터 상태 -->
+        <TextView
+            android:id="@+id/monitoring_event_list_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/monitoring_background"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="@string/monitoring_event_list_empty"
+            android:textColor="@color/monitoring_text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <!-- 오류 및 다시 시도 -->
+        <LinearLayout
+            android:id="@+id/monitoring_event_list_error_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/monitoring_background"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/monitoring_event_list_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/monitoring_error"
+                android:textSize="15sp"
+                tools:text="@string/monitoring_error_network" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/monitoring_event_list_retry"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/monitoring_retry"
+                android:textAllCaps="false"
+                android:textColor="@color/monitoring_primary"
+                app:strokeColor="@color/monitoring_primary"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <!-- ================================== -->
+    <!-- 5. 하단 페이지네이션 -->
+    <!-- ================================== -->
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/monitoring_border" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/monitoring_surface"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/monitoring_event_list_previous"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="80dp"
+            android:enabled="false"
+            android:text="@string/monitoring_previous_page"
+            android:textAllCaps="false"
+            app:cornerRadius="8dp" />
+
+        <TextView
+            android:id="@+id/monitoring_event_list_page"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/monitoring_page_placeholder"
+            android:textColor="@color/monitoring_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="1 / 1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/monitoring_event_list_next"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="80dp"
+            android:enabled="false"
+            android:text="@string/monitoring_next_page"
+            android:textAllCaps="false"
+            app:cornerRadius="8dp" />
+
+    </LinearLayout>
+
+    <!-- 서비스 하단 정보 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/monitoring_surface"
+        android:gravity="center"
+        android:paddingBottom="12dp"
+        android:text="@string/monitoring_app_footer"
+        android:textColor="@color/monitoring_text_secondary"
+        android:textSize="12sp" />
+
+</LinearLayout>

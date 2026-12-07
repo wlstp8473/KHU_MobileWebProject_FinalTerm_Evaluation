@@ -88,11 +88,20 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
 
+    // Monitoring REST API
+    implementation(libs.okhttp)
+
     // Firebase Cloud Messaging
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
 
+    // Unit tests
     testImplementation(libs.junit)
+
+    // Monitoring API unit tests
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.json)
+
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }

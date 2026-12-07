@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 서비스 기본 정보 -->
+    <string name="monitoring_app_name">Safety Monitor</string>
+    <string name="monitoring_app_subtitle">안전 모니터링 시스템</string>
+    <string name="monitoring_app_footer">Safety Monitoring System</string>
+
+    <!-- 로그인 화면 -->
+    <string name="monitoring_login_title">관리자 로그인</string>
+    <string name="monitoring_login_description">관리자 계정으로 로그인해주세요.</string>
+
+    <string name="monitoring_username_label">아이디</string>
+    <string name="monitoring_username_hint">관리자 아이디를 입력하세요</string>
+
+    <string name="monitoring_password_label">비밀번호</string>
+    <string name="monitoring_password_hint">비밀번호를 입력하세요</string>
+
+    <string name="monitoring_login_button">로그인</string>
+    <string name="monitoring_login_loading">로그인 중입니다…</string>
+
+    <string name="monitoring_admin_only">관리자 전용 서비스</string>
+
+    <!-- 로그인 입력 오류 -->
+    <string name="monitoring_error_username_required">아이디를 입력해주세요.</string>
+
+    <string name="monitoring_error_password_required">비밀번호를 입력해주세요.</string>
+
+    <string name="monitoring_error_invalid_credentials">아이디 또는 비밀번호를 확인해주세요.</string>
+
+    <string name="monitoring_error_unauthorized">인증에 실패했습니다. 다시 로그인해주세요.</string>
+
+    <string name="monitoring_error_forbidden">관리자 접근 권한이 없습니다.</string>
+
+    <!-- 서버 및 네트워크 오류 -->
+    <string name="monitoring_error_network">서버에 연결할 수 없습니다. 네트워크 상태를 확인해주세요.</string>
+
+    <string name="monitoring_error_timeout">서버 응답 시간이 초과되었습니다.</string>
+
+    <string name="monitoring_error_server">서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.</string>
+
+    <string name="monitoring_error_response">서버 응답을 처리할 수 없습니다.</string>
+
+    <string name="monitoring_error_permission">서버에 연결하기 위한 네트워크 권한이 필요합니다.</string>
+
+    <string name="monitoring_error_unknown">요청 처리 중 오류가 발생했습니다.</string>
+
+    <!-- 인증 상태 -->
+    <string name="monitoring_login_success">관리자 로그인에 성공했습니다.</string>
+
+    <string name="monitoring_logout">로그아웃</string>
+
+    <string name="monitoring_session_expired">인증 정보가 유효하지 않습니다. 다시 로그인해주세요.</string>
+
+    <!-- 관리자 대시보드 -->
+    <string name="monitoring_dashboard_title">관리자 대시보드</string>
+    <string name="monitoring_dashboard_summary">오늘의 이벤트 현황</string>
+    <string name="monitoring_dashboard_date">기준 날짜: %1$s</string>
+
+    <!-- 이벤트 집계 -->
+    <string name="monitoring_total_events">전체</string>
+    <string name="monitoring_unconfirmed_events">미확인</string>
+    <string name="monitoring_confirmed_events">확인 완료</string>
+    <string name="monitoring_event_unit">건</string>
+    <string name="monitoring_count_placeholder">—</string>
+
+    <!-- 최근 이벤트 -->
+    <string name="monitoring_recent_events">최근 발생 이벤트</string>
+    <string name="monitoring_view_all_events">전체 이벤트 조회</string>
+    <string name="monitoring_empty_events">발생한 이벤트가 없습니다.</string>
+
+    <!-- 대시보드 기능 -->
+    <string name="monitoring_refresh">새로고침</string>
+    <string name="monitoring_dashboard_loading">이벤트 정보를 불러오는 중입니다…</string>
+    <string name="monitoring_retry">다시 시도</string>
+
+    <!-- 이벤트 유형 -->
+    <string name="monitoring_type_restricted_entry">제한구역 침입 감지</string>
+    <string name="monitoring_type_fall_suspected">쓰러짐 의심 감지</string>
+    <string name="monitoring_type_unknown">알 수 없는 이벤트</string>
+
+    <!-- 이벤트 상태 -->
+    <string name="monitoring_status_unconfirmed">미확인</string>
+    <string name="monitoring_status_confirmed">확인 완료</string>
+    <string name="monitoring_status_unknown">알 수 없는 상태</string>
+
+    <!-- 이벤트 발생 정보 -->
+    <string name="monitoring_occurred_at">발생 일시: %1$s</string>
+    <string name="monitoring_event_detail">이벤트 상세 조회</string>
+
+    <!-- 로그아웃 확인 -->
+    <string name="monitoring_logout_title">로그아웃</string>
+    <string name="monitoring_logout_message">로그아웃 하시겠습니까?</string>
+    <string name="monitoring_cancel">취소</string>
+    <string name="monitoring_logout_success">로그아웃되었습니다.</string>
+
+    <!-- 전체 이벤트 목록 -->
+    <string name="monitoring_event_list_title">전체 이벤트</string>
+    <string name="monitoring_filter_title">조회 조건</string>
+    <string name="monitoring_filter_event_type">이벤트 유형</string>
+    <string name="monitoring_filter_status">확인 상태</string>
+    <string name="monitoring_filter_all_types">전체 유형</string>
+    <string name="monitoring_filter_all_statuses">전체 상태</string>
+    <string name="monitoring_filter_reset">필터 초기화</string>
+
+    <!-- 조회 결과 -->
+    <string name="monitoring_event_result_count">조회 결과: %1$d건</string>
+    <string name="monitoring_event_result_placeholder">조회 결과: —</string>
+    <string name="monitoring_event_sort_latest">최신순</string>
+    <string name="monitoring_event_list_empty">조건에 해당하는 이벤트가 없습니다.</string>
+    <string name="monitoring_event_list_loading">이벤트 목록을 불러오는 중입니다…</string>
+
+    <!-- 페이지네이션 -->
+    <string name="monitoring_previous_page">이전</string>
+    <string name="monitoring_next_page">다음</string>
+    <string name="monitoring_page_info">%1$d / %2$d</string>
+    <string name="monitoring_page_placeholder">— / —</string>
+
+    <!-- 화면 이동 -->
+    <string name="monitoring_back">뒤로가기</string>
+
+    <!-- 이벤트 유형 필터 -->
+    <string-array name="monitoring_event_type_options">
+        <item>@string/monitoring_filter_all_types</item>
+        <item>@string/monitoring_type_restricted_entry</item>
+        <item>@string/monitoring_type_fall_suspected</item>
+    </string-array>
+
+    <!-- 이벤트 상태 필터 -->
+    <string-array name="monitoring_event_status_options">
+        <item>@string/monitoring_filter_all_statuses</item>
+        <item>@string/monitoring_status_unconfirmed</item>
+        <item>@string/monitoring_status_confirmed</item>
+    </string-array>
+
+    <!-- 이벤트 상세 화면 -->
+    <string name="monitoring_event_detail_title">이벤트 상세</string>
+    <string name="monitoring_event_detail_number">이벤트 번호: #%1$d</string>
+    <string name="monitoring_event_detail_occurred_at">발생 일시</string>
+    <string name="monitoring_event_detail_information">이벤트 정보</string>
+    <string name="monitoring_event_detail_description">이벤트 설명</string>
+    <string name="monitoring_event_detail_created_at">서버 등록 일시</string>
+    <string name="monitoring_event_detail_acknowledged_at">관리자 확인 일시</string>
+    <string name="monitoring_event_detail_not_acknowledged">미확인 상태</string>
+    <string name="monitoring_event_detail_no_description">등록된 설명이 없습니다.</string>
+
+    <!-- 이벤트 상세 조회 상태 -->
+    <string name="monitoring_event_detail_loading">이벤트 정보를 불러오는 중입니다…</string>
+    <string name="monitoring_event_detail_not_found">이벤트 정보를 찾을 수 없습니다.</string>
+    <string name="monitoring_event_detail_invalid_id">올바르지 않은 이벤트 번호입니다.</string>
+
+    <!-- 증거 이미지 -->
+    <string name="monitoring_evidence_image">증거 이미지</string>
+    <string name="monitoring_evidence_image_description">위험 상황 감지 당시 촬영된 증거 이미지</string>
+    <string name="monitoring_evidence_image_placeholder">증거 이미지 표시 영역</string>
+    <string name="monitoring_evidence_image_loading">증거 이미지를 불러오는 중입니다…</string>
+    <string name="monitoring_evidence_image_error">증거 이미지를 불러올 수 없습니다.</string>
+    <string name="monitoring_evidence_image_decode_error">이미지 데이터를 표시할 수 없습니다.</string>
+    <string name="monitoring_evidence_image_not_found">등록된 증거 이미지를 찾을 수 없습니다.</string>
+    <string name="monitoring_evidence_image_retry">이미지 다시 불러오기</string>
+
+    <!-- 이벤트 확인 처리 -->
+    <string name="monitoring_acknowledge_event">이벤트 확인 처리</string>
+    <string name="monitoring_acknowledge_completed">확인 완료된 이벤트입니다.</string>
+
+    <!-- 이벤트 확인 처리 Dialog -->
+    <string name="monitoring_acknowledge_dialog_title">이벤트 확인 처리</string>
+    <string name="monitoring_acknowledge_dialog_message">해당 이벤트를 확인 완료 상태로 변경하시겠습니까?</string>
+    <string name="monitoring_acknowledge_dialog_confirm">확인</string>
+
+    <!-- 이벤트 확인 처리 상태 -->
+    <string name="monitoring_acknowledge_processing">확인 처리 중…</string>
+    <string name="monitoring_acknowledge_success">이벤트 확인 처리가 완료되었습니다.</string>
+    <string name="monitoring_acknowledge_error">이벤트 확인 처리에 실패했습니다.</string>
+    <string name="monitoring_acknowledge_response_error">확인 처리 결과를 확인할 수 없습니다. 새로고침 후 다시 확인해주세요.</string>
+    <string name="monitoring_acknowledge_network_error">서버 응답을 확인하지 못했습니다. 새로고침 후 확인 상태를 확인해주세요.</string>
+
+</resources>

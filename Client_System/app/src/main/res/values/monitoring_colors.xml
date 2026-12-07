@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Monitoring 서비스 기본 색상 -->
+    <color name="monitoring_primary">#2456AA</color>
+    <color name="monitoring_primary_dark">#1B4080</color>
+    <color name="monitoring_primary_light">#E1EAFE</color>
+
+    <!-- 화면 배경 및 카드 -->
+    <color name="monitoring_background">#F5F7FA</color>
+    <color name="monitoring_surface">#FFFFFF</color>
+
+    <!-- 텍스트 -->
+    <color name="monitoring_text_primary">#172B4D</color>
+    <color name="monitoring_text_secondary">#64748B</color>
+    <color name="monitoring_text_on_primary">#FFFFFF</color>
+
+    <!-- 입력 필드 -->
+    <color name="monitoring_border">#CBD5E1</color>
+
+    <!-- 이벤트 상태 -->
+    <color name="monitoring_error">#B91C1C</color>
+    <color name="monitoring_error_light">#FEE2E2</color>
+
+    <color name="monitoring_warning">#D97706</color>
+    <color name="monitoring_warning_light">#FEF3C7</color>
+
+    <color name="monitoring_success">#15803D</color>
+    <color name="monitoring_success_light">#DCFCE7</color>
+
+</resources>

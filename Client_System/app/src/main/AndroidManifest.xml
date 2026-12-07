@@ -2,12 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!--인터넷 접근 권한-->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Android 17 이상에서 PC의 로컬 개발 서버에 연결할 때 필요 -->
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- 인터넷 접근 권한 -->
+    <uses-permission
+        android:name="android.permission.INTERNET" />
+
+    <!-- 로컬 개발 서버 접근 권한 -->
+    <uses-permission
+        android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <!-- FCM 알림 표시 권한 -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -20,20 +25,58 @@
         android:theme="@style/Theme.PhotoViewer"
         android:networkSecurityConfig="@xml/network_security_config">
 
+        <!-- 기존 PhotoViewer 상세 화면 -->
         <activity
             android:name=".PostDetailActivity"
             android:exported="false" />
 
+        <!-- 기존 PhotoViewer 메인 화면 -->
         <activity
             android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
+        <!-- Safety Monitor 이벤트 상세 -->
+        <activity
+            android:name=".monitoring.ui.EventDetailActivity"
+            android:exported="false"
+            android:label="@string/monitoring_event_detail_title"
+            android:theme="@style/Theme.Monitoring" />
+
+        <!-- Safety Monitor 전체 이벤트 목록 -->
+        <activity
+            android:name=".monitoring.ui.EventListActivity"
+            android:exported="false"
+            android:label="@string/monitoring_event_list_title"
+            android:theme="@style/Theme.Monitoring" />
+
+        <!-- Safety Monitor 관리자 대시보드 -->
+        <activity
+            android:name=".monitoring.ui.DashboardActivity"
+            android:exported="false"
+            android:label="@string/monitoring_app_name"
+            android:theme="@style/Theme.Monitoring" />
+
+        <!-- Safety Monitor 관리자 로그인 -->
+        <activity
+            android:name=".monitoring.ui.LoginActivity"
+            android:exported="true"
+            android:label="@string/monitoring_app_name"
+            android:theme="@style/Theme.Monitoring"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+
+                <action
+                    android:name="android.intent.action.MAIN" />
+
+                <category
+                    android:name="android.intent.category.LAUNCHER" />
+
             </intent-filter>
+
         </activity>
+
     </application>
 
 </manifest>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/monitoring_login_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/monitoring_background"
+    android:fillViewport="true"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="32dp">
+
+        <!-- 서비스 로고 -->
+        <ImageView
+            android:id="@+id/monitoring_login_logo"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_monitoring_shield" />
+
+        <!-- 서비스 제목 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/monitoring_app_name"
+            android:textColor="@color/monitoring_text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <!-- 서비스 설명 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/monitoring_app_subtitle"
+            android:textColor="@color/monitoring_text_secondary"
+            android:textSize="15sp" />
+
+        <!-- 관리자 로그인 카드 -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            app:cardBackgroundColor="@color/monitoring_surface"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/monitoring_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <!-- 로그인 제목 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/monitoring_login_title"
+                    android:textColor="@color/monitoring_text_primary"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <!-- 로그인 안내 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/monitoring_login_description"
+                    android:textColor="@color/monitoring_text_secondary"
+                    android:textSize="14sp" />
+
+                <!-- 관리자 아이디 입력 -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/monitoring_username_layout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:hint="@string/monitoring_username_label"
+                    app:boxBackgroundColor="@color/monitoring_surface"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxStrokeColor="@color/monitoring_primary"
+                    app:hintTextColor="@color/monitoring_primary"
+                    app:placeholderText="@string/monitoring_username_hint">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/monitoring_username_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:inputType="textNoSuggestions"
+                        android:imeOptions="actionNext"
+                        android:maxLines="1"
+                        android:autofillHints="username"
+                        android:textColor="@color/monitoring_text_primary"
+                        android:textSize="16sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- 관리자 비밀번호 입력 -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/monitoring_password_layout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="@string/monitoring_password_label"
+                    app:boxBackgroundColor="@color/monitoring_surface"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxStrokeColor="@color/monitoring_primary"
+                    app:hintTextColor="@color/monitoring_primary"
+                    app:placeholderText="@string/monitoring_password_hint"
+                    app:endIconMode="password_toggle">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/monitoring_password_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:inputType="textPassword"
+                        android:imeOptions="actionDone"
+                        android:maxLines="1"
+                        android:autofillHints="password"
+                        android:saveEnabled="false"
+                        android:textColor="@color/monitoring_text_primary"
+                        android:textSize="16sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- 로그인 오류 메시지 -->
+                <TextView
+                    android:id="@+id/monitoring_login_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@color/monitoring_error_light"
+                    android:padding="12dp"
+                    android:textColor="@color/monitoring_error"
+                    android:textSize="14sp"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    tools:text="@string/monitoring_error_forbidden" />
+
+                <!-- 로그인 버튼 -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/monitoring_login_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/monitoring_login_button"
+                    android:textAllCaps="false"
+                    android:textColor="@color/monitoring_text_on_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/monitoring_primary"
+                    app:cornerRadius="12dp" />
+
+                <!-- 로그인 진행 상태 -->
+                <LinearLayout
+                    android:id="@+id/monitoring_login_loading_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <ProgressBar
+                        android:id="@+id/monitoring_login_progress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:indeterminate="true"
+                        android:indeterminateTint="@color/monitoring_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/monitoring_login_loading"
+                        android:textColor="@color/monitoring_text_secondary"
+                        android:textSize="14sp"
+                        android:accessibilityLiveRegion="polite" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 관리자 전용 서비스 안내 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/monitoring_admin_only"
+            android:textColor="@color/monitoring_text_secondary"
+            android:textSize="13sp" />
+
+        <!-- 서비스 하단 문구 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/monitoring_app_footer"
+            android:textColor="@color/monitoring_text_secondary"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

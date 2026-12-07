@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Monitoring"
+        parent="Theme.Material3.Light.NoActionBar">
+
+        <item name="colorPrimary">
+            @color/monitoring_primary
+        </item>
+
+        <item name="colorOnPrimary">
+            @color/monitoring_text_on_primary
+        </item>
+
+        <item name="colorSurface">
+            @color/monitoring_surface
+        </item>
+
+        <item name="colorOnSurface">
+            @color/monitoring_text_primary
+        </item>
+
+        <item name="android:windowBackground">
+            @color/monitoring_background
+        </item>
+
+        <item name="android:windowLightStatusBar">
+            true
+        </item>
+
+        <item name="android:windowLightNavigationBar">
+            true
+        </item>
+
+    </style>
+
+</resources>
