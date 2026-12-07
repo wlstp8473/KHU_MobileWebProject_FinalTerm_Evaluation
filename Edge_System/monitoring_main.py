@@ -93,7 +93,9 @@ def parse_args():
 
 
 def main():
-
+    window_name = "5604 FinalTerm Monitoring"
+    window_initialized = False
+    
     args = parse_args()
 
     if args.upload and not (
@@ -650,6 +652,20 @@ def main():
 
                 if args.show:
 
+                    if not window_initialized:
+                        cv2.namedWindow(
+                            window_name,
+                            cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO
+                        )
+
+                        cv2.resizeWindow(
+                            window_name,
+                            960,
+                            540
+                        )
+
+                        window_initialized = True
+
                     display_width = min(width, 1280)
 
                     display_height = int(
@@ -665,7 +681,7 @@ def main():
                     )
 
                     cv2.imshow(
-                        "5604 FinalTerm Monitoring",
+                        window_name,
                         preview
                     )
 

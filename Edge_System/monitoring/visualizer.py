@@ -1,5 +1,33 @@
 import cv2
+import numpy as np
 
+STATUS_PANEL_ALPHA = 0.2
+
+def draw_status_panel(frame, x1, y1, x2, y2):
+    """Draw a semi-transparent black status panel."""
+
+    height, width = frame.shape[:2]
+
+    x1 = max(0, x1)
+    y1 = max(0, y1)
+    x2 = min(width, x2 + 1)
+    y2 = min(height, y2 + 1)
+
+    if x1 >= x2 or y1 >= y2:
+        return
+
+    region = frame[y1:y2, x1:x2]
+
+    black_panel = np.zeros_like(region)
+
+    cv2.addWeighted(
+        black_panel,
+        STATUS_PANEL_ALPHA,
+        region,
+        1.0 - STATUS_PANEL_ALPHA,
+        0,
+        dst=region
+    )
 
 STATE_COLORS = {
     "OUTSIDE": (0, 255, 0),
@@ -124,12 +152,12 @@ def draw_monitoring_frame(
     reason = roi_result.reason or "-"
 
     # 6. Monitoring status panel
-    cv2.rectangle(
+    draw_status_panel(
         output,
-        (10, 10),
-        (850, 310),
-        (0, 0, 0),
-        -1
+        10,
+        10,
+        850,
+        310
     )
 
     lines = [
@@ -290,12 +318,12 @@ def draw_fall_monitoring_frame(
     # 2. F2 status panel
     panel_x = width - 850
 
-    cv2.rectangle(
+    draw_status_panel(
         frame,
-        (panel_x, 10),
-        (width - 10, 310),
-        (0, 0, 0),
-        -1
+        panel_x,
+        10,
+        width - 10,
+        310
     )
 
     lines = [
