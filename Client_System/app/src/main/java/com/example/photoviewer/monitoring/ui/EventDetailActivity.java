@@ -24,6 +24,7 @@ import com.example.photoviewer.monitoring.auth.TokenManager;
 import com.example.photoviewer.monitoring.model.MonitoringEvent;
 import com.example.photoviewer.monitoring.util.MonitoringDateFormatter;
 import com.example.photoviewer.monitoring.util.MonitoringImageDecoder;
+import com.example.photoviewer.monitoring.util.MonitoringDescriptionFormatter;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -780,19 +781,22 @@ public class EventDetailActivity extends AppCompatActivity {
                 )
         );
 
-        // 이벤트 설명
-        if (event.description == null
-                || event.description.trim().isEmpty()) {
 
-            descriptionText.setText(
-                    R.string.monitoring_event_detail_no_description
-            );
+// 이벤트 설명 및 감지 근거 표시
+        int descriptionResId =
+                MonitoringDescriptionFormatter.resolveResId(
+                        event.eventType,
+                        event.description
+                );
+
+        if (descriptionResId != 0) {
+
+            descriptionText.setText(descriptionResId);
 
         } else {
 
-            descriptionText.setText(
-                    event.description
-            );
+            // 변환할 수 없는 설명은 원본 유지
+            descriptionText.setText(event.description);
         }
 
         // 관리자 확인 일시

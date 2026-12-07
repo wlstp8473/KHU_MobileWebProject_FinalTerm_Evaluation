@@ -175,4 +175,15 @@
     <string name="monitoring_acknowledge_response_error">확인 처리 결과를 확인할 수 없습니다. 새로고침 후 다시 확인해주세요.</string>
     <string name="monitoring_acknowledge_network_error">서버 응답을 확인하지 못했습니다. 새로고침 후 확인 상태를 확인해주세요.</string>
 
+    <!-- 이벤트 설명 및 감지 근거 -->
+    <string name="monitoring_description_restricted_entry">설정된 제한구역 내부에서 사람의 진입이 감지되었습니다.</string>
+
+    <string name="monitoring_description_fall_a">쓰러짐 의심 자세가 감지되었습니다.\n\n감지 근거: 몸통 기울기와 엉덩이 관절 각도가 판단 기준을 충족했습니다.\n감지 조건: A</string>
+
+    <string name="monitoring_description_fall_b">쓰러짐 의심 자세가 감지되었습니다.\n\n감지 근거: 사람의 영역 비율과 몸통 기울기가 판단 기준을 충족했습니다.\n감지 조건: B</string>
+
+    <string name="monitoring_description_fall_ab">쓰러짐 의심 자세가 감지되었습니다.\n\n감지 근거: 몸통 기울기, 엉덩이 관절 각도 및 사람의 영역 비율이 복합 판단 기준을 충족했습니다.\n감지 조건: A + B</string>
+
+    <string name="monitoring_description_fall_a_hysteresis">쓰러짐 의심 자세가 감지되었습니다.\n\n감지 근거: 기존 쓰러짐 의심 자세가 해제 기준에 도달하지 않아 감지 상태가 유지되었습니다.\n감지 조건: A (상태 유지)</string>
+
 </resources>

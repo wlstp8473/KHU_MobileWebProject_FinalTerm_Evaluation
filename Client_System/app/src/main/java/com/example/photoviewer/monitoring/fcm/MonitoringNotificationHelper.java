@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 
 import android.net.Uri;
 
+import com.example.photoviewer.R;
+
 /**
  * 위험 상황 알림 채널 생성 및 시스템 알림 표시.
  */
@@ -158,7 +160,7 @@ public final class MonitoringNotificationHelper {
                         CHANNEL_ID
                 )
                         .setSmallIcon(
-                                android.R.drawable.ic_dialog_alert
+                                R.drawable.ic_safety_notification
                         )
                         .setContentTitle(title)
                         .setContentText(body)
