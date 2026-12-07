@@ -51,24 +51,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.example.photoviewer.monitoring.auth.TokenManager;
+import com.example.photoviewer.monitoring.api.MonitoringConfig;
+
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
-    private static final boolean USE_CLOUD = false; // 로컬 Django: false, PythonAnywhere: true로 설정
-
-    private static final String LOCAL_POST_URL =
-            "http://10.0.2.2:8000/api_root/Post/";
-
-    private static final String CLOUD_POST_URL =
-            "https://kimjinse.pythonanywhere.com/api_root/Post/";
+    private static final boolean USE_CLOUD =
+            MonitoringConfig.USE_CLOUD;
 
     private static final String POST_URL =
-            USE_CLOUD ? CLOUD_POST_URL : LOCAL_POST_URL;
-
-    private static final String AUTH_TOKEN =
-            USE_CLOUD
-                    ? BuildConfig.CLOUD_AUTH_TOKEN
-                    : BuildConfig.LOCAL_AUTH_TOKEN;
+            MonitoringConfig.BASE_URL + "api_root/Post/";
     private static final long MAX_IMAGE_BYTES = 20L * 1024 * 1024;
     private static final int PAGE_SIZE = 5;
     private TextView textView;
@@ -237,6 +230,18 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    //인증 Token 조회 메서드
+    private String requireAuthToken() throws IOException {
+
+        String token = TokenManager.getInstance().getToken();
+
+        if (token == null || token.isEmpty()) {
+            throw new IOException("로그인이 필요합니다.");
+        }
+
+        return token;
+    }
+
     //FCM 토큰 발급 메서드 추가
     private void fetchFcmToken() {
 
@@ -259,15 +264,25 @@ public class MainActivity extends AppCompatActivity {
                 });
     }
 
-
     private void requestNetworkAction(Runnable action) {
+
         if (busy) return;
-        if (Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
+
+        if (!USE_CLOUD
+                && Build.VERSION.SDK_INT >= 37
+                && ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_LOCAL_NETWORK
+        ) != PackageManager.PERMISSION_GRANTED) {
+
             pendingNetworkAction = action;
             setBusy(true);
             textView.setText(R.string.permission_needed);
-            localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK);
+
+            localNetworkPermissionLauncher.launch(
+                    Manifest.permission.ACCESS_LOCAL_NETWORK
+            );
+
         } else {
             action.run();
         }
@@ -447,8 +462,10 @@ public class MainActivity extends AppCompatActivity {
                 }
                 String now = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US)
                         .format(new java.util.Date());
-                return PostUploader.upload(POST_URL, AUTH_TOKEN, author, title, body,
-                        now, temporaryImage, getContentResolver().getType(image));
+                return PostUploader.upload(
+                        POST_URL, requireAuthToken(), author, title, body,
+                        now, temporaryImage, getContentResolver().getType(image)
+                );
             } catch (IOException | SecurityException e) {
                 failure = e.getMessage() == null ? getString(R.string.upload_image_unreadable) : e.getMessage();
                 return null;
@@ -539,7 +556,7 @@ public class MainActivity extends AppCompatActivity {
             HttpURLConnection connection = null;
             try {
                 connection = (HttpURLConnection) new URL(POST_URL).openConnection();
-                connection.setRequestProperty("Authorization", "Token " + AUTH_TOKEN);
+                connection.setRequestProperty("Authorization", "Token " + requireAuthToken());
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);
