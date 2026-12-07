@@ -10,7 +10,7 @@ public final class MonitoringConfig {
 
     // false: 로컬 Django 서버
     // true: PythonAnywhere 클라우드 서버
-    public static final boolean USE_CLOUD = false;
+    public static final boolean USE_CLOUD = true;
 
     public static final String LOCAL_BASE_URL =
             "http://10.0.2.2:8000/";
