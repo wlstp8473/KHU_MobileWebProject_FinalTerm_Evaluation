@@ -7,6 +7,14 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
+import androidx.core.content.ContextCompat;
+
+import com.example.photoviewer.monitoring.fcm.MonitoringNotificationHelper;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -23,6 +31,8 @@ import com.example.photoviewer.monitoring.api.MonitoringApiException;
 import com.example.photoviewer.monitoring.auth.TokenManager;
 import com.example.photoviewer.monitoring.model.DashboardResponse;
 import com.example.photoviewer.monitoring.model.MonitoringEvent;
+import com.example.photoviewer.monitoring.fcm.MonitoringFcmManager;
+import com.example.photoviewer.monitoring.fcm.NotificationRouterActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -47,6 +57,8 @@ public class DashboardActivity extends AppCompatActivity {
     private final TokenManager tokenManager =
             TokenManager.getInstance();
 
+    private final MonitoringFcmManager fcmManager =
+            MonitoringFcmManager.getInstance();
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -74,6 +86,8 @@ public class DashboardActivity extends AppCompatActivity {
 
     private boolean isLoading = false;
     private boolean destroyed = false;
+
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 5604;
 
     /**
      * 상세 화면 또는 전체 이벤트 목록에서
@@ -123,6 +137,21 @@ public class DashboardActivity extends AppCompatActivity {
         initializeListeners();
 
         loadDashboard();
+
+        // 신규 추가: 알림 채널 생성 및 권한 요청
+        if (savedInstanceState == null) {
+
+            initializeNotifications();
+        }
+
+        // 관리자 인증 이후 FCM 기기 등록
+        fcmManager.registerCurrentDevice();
+
+        // 알림 대상 이벤트 상세 화면 실행
+        if (savedInstanceState == null) {
+
+            openNotificationEventIfNeeded();
+        }
     }
 
     /**
@@ -217,29 +246,72 @@ public class DashboardActivity extends AppCompatActivity {
         );
     }
 
-    // ========================================
-    // 3. RecyclerView 설정
-    // ========================================
+
+    /**
+     * 위험 상황 알림 채널 생성 및 권한 요청.
+     */
+    private void initializeNotifications() {
+
+        MonitoringNotificationHelper
+                .createNotificationChannel(this);
+
+        if (Build.VERSION.SDK_INT
+                >= Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        REQUEST_NOTIFICATION_PERMISSION
+                );
+            }
+        }
+    }
 
 
-    private void initializeRecyclerView() {
+    /**
+     * 알림을 통해 전달받은 이벤트 상세 화면을 실행한다.
+     */
+    private void openNotificationEventIfNeeded() {
 
-        recentEventsRecycler.setLayoutManager(
-                new LinearLayoutManager(this)
+        long eventId = getIntent().getLongExtra(
+                NotificationRouterActivity.EXTRA_NOTIFICATION_EVENT_ID,
+                -1L
         );
 
-        recentEventsRecycler.setNestedScrollingEnabled(
-                false
+        if (eventId <= 0) {
+            return;
+        }
+
+        // 화면 재생성 시 동일한 이벤트가
+        // 반복 실행되지 않도록 전달값 제거.
+        getIntent().removeExtra(
+                NotificationRouterActivity.EXTRA_NOTIFICATION_EVENT_ID
         );
 
-        // 이벤트 카드 클릭 시 상세 화면 이동
-        eventAdapter = new MonitoringEventAdapter(
-                this::openEventDetail
+        if (!tokenManager.hasToken()) {
+
+            navigateToLogin();
+
+            return;
+        }
+
+        Intent intent = new Intent(
+                this,
+                EventDetailActivity.class
         );
 
-        recentEventsRecycler.setAdapter(
-                eventAdapter
+        intent.putExtra(
+                EventDetailActivity.EXTRA_EVENT_ID,
+                eventId
         );
+
+        eventScreenLauncher.launch(intent);
     }
 
 
@@ -311,6 +383,57 @@ public class DashboardActivity extends AppCompatActivity {
         eventScreenLauncher.launch(intent);
     }
 
+    /**
+     * 백그라운드 스레드의 오류를 UI에 전달한다.
+     */
+    private void postError(
+            int messageResId,
+            String requestToken
+    ) {
+
+        runOnUiThread(() -> {
+
+            if (!canUpdateUi()) {
+                return;
+            }
+
+            if (!requestToken.equals(tokenManager.getToken())) {
+
+                navigateToLogin();
+
+                return;
+            }
+
+            setLoading(false);
+
+            showError(messageResId);
+        });
+    }
+
+    // ========================================
+    // 3. RecyclerView 설정
+    // ========================================
+
+
+    private void initializeRecyclerView() {
+
+        recentEventsRecycler.setLayoutManager(
+                new LinearLayoutManager(this)
+        );
+
+        recentEventsRecycler.setNestedScrollingEnabled(
+                false
+        );
+
+        // 이벤트 카드 클릭 시 상세 화면 이동
+        eventAdapter = new MonitoringEventAdapter(
+                this::openEventDetail
+        );
+
+        recentEventsRecycler.setAdapter(
+                eventAdapter
+        );
+    }
 
     // ========================================
     // 4. 버튼 이벤트 설정
@@ -530,33 +653,6 @@ public class DashboardActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * 백그라운드 스레드의 오류를 UI에 전달한다.
-     */
-    private void postError(
-            int messageResId,
-            String requestToken
-    ) {
-
-        runOnUiThread(() -> {
-
-            if (!canUpdateUi()) {
-                return;
-            }
-
-            if (!requestToken.equals(tokenManager.getToken())) {
-
-                navigateToLogin();
-
-                return;
-            }
-
-            setLoading(false);
-
-            showError(messageResId);
-        });
-    }
-
     // ========================================
     // 8. UI 상태 관리
     // ========================================
@@ -630,10 +726,12 @@ public class DashboardActivity extends AppCompatActivity {
                 .show();
     }
 
+
     private void logout() {
 
-        // 앱 내부 인증 상태 제거
-        tokenManager.clearToken();
+        // FCM Token 비활성화 요청 및
+        // 로컬 관리자 인증 상태 제거
+        fcmManager.logoutAndDeactivate();
 
         Toast.makeText(
                 this,

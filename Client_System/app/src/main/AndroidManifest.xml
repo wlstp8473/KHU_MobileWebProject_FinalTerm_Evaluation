@@ -36,12 +36,32 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- FCM 알림 클릭 및 인증 분기 -->
+        <activity
+            android:name=".monitoring.fcm.NotificationRouterActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Safety Monitor 이벤트 상세 -->
         <activity
             android:name=".monitoring.ui.EventDetailActivity"
             android:exported="false"
             android:label="@string/monitoring_event_detail_title"
             android:theme="@style/Theme.Monitoring" />
+
+        <!-- Safety Monitor FCM 메시지 수신 -->
+        <service
+            android:name=".monitoring.fcm.MonitoringFirebaseMessagingService"
+            android:exported="false">
+
+            <intent-filter>
+
+                <action
+                    android:name="com.google.firebase.MESSAGING_EVENT" />
+
+            </intent-filter>
+
+        </service>
 
         <!-- Safety Monitor 전체 이벤트 목록 -->
         <activity

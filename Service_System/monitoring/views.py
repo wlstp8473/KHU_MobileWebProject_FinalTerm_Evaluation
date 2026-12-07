@@ -1,7 +1,10 @@
+import mimetypes
 
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
-import mimetypes
+from functools import partial
+
+from .fcm_service import send_event_notification
 
 from django.db import IntegrityError, transaction
 from django.http import FileResponse
@@ -119,6 +122,7 @@ class EventListCreateView(MonitoringAPIView):
             serializer.data
         )
 
+
     def post(self, request):
 
         serializer = MonitoringEventCreateSerializer(
@@ -145,6 +149,15 @@ class EventListCreateView(MonitoringAPIView):
 
                 event.save(force_insert=True)
 
+                # DB Commit 성공 이후 FCM 알림 전송
+                transaction.on_commit(
+                    partial(
+                        send_event_notification,
+                        event.pk
+                    ),
+                    robust=True
+                )
+
         except Exception as exc:
 
             # Database failure must not leave an
@@ -170,9 +183,6 @@ class EventListCreateView(MonitoringAPIView):
                     )
 
             raise
-
-        # FCM notification dispatch will be added
-        # in STEP 10, after successful DB commit.
 
         return Response(
             {
@@ -341,6 +351,7 @@ class DashboardView(MonitoringAPIView):
         })
 
 
+
 class DeviceTokenView(MonitoringAPIView):
 
     def post(self, request):
@@ -372,4 +383,28 @@ class DeviceTokenView(MonitoringAPIView):
                 if created
                 else status.HTTP_200_OK
             )
+        )
+
+    def delete(self, request):
+
+        serializer = DeviceTokenSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        DeviceToken.objects.filter(
+            user=request.user,
+            token=serializer.validated_data["token"],
+            is_active=True
+        ).update(
+            is_active=False,
+            updated_at=timezone.now()
+        )
+
+        return Response(
+            {
+                "is_active": False
+            },
+            status=status.HTTP_200_OK
         )

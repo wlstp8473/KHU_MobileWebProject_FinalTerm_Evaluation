@@ -27,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.photoviewer.R;
 import com.example.photoviewer.monitoring.api.MonitoringApiException;
 import com.example.photoviewer.monitoring.auth.MonitoringAuthService;
+import com.example.photoviewer.monitoring.fcm.NotificationRouterActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -418,6 +419,22 @@ public class LoginActivity extends AppCompatActivity {
                 this,
                 DashboardActivity.class
         );
+
+        // 알림을 통해 로그인 화면으로 진입한 경우
+        // 로그인 성공 후 해당 이벤트 ID를 전달한다.
+        long notificationEventId = getIntent().getLongExtra(
+                NotificationRouterActivity.EXTRA_NOTIFICATION_EVENT_ID,
+                -1L
+        );
+
+        if (notificationEventId > 0) {
+
+            intent.putExtra(
+                    NotificationRouterActivity.EXTRA_NOTIFICATION_EVENT_ID,
+                    notificationEventId
+            );
+        }
+
 
         // 기존 로그인 화면 및 Activity Stack 초기화
         intent.addFlags(

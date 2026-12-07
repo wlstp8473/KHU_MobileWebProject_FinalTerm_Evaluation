@@ -15,6 +15,8 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from unittest.mock import patch
+
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
@@ -362,45 +364,98 @@ class MonitoringAPITest(APITestCase):
 
     # ---------- Idempotency ----------
 
-    def test_13_duplicate_event(self):
+
+    @override_settings(FCM_ENABLED=True)
+    @patch("monitoring.views.send_event_notification")
+    def test_13_duplicate_event(self, mock_send_notification):
 
         self.authenticate(self.edge_token)
 
         event_id = str(uuid4())
 
-        first = self.client.post(
-            self.events_url,
-            self.event_payload(event_id=event_id),
-            format="multipart"
-        )
+        # ========================================
+        # 1. 최초 이벤트 생성
+        # ========================================
 
-        second = self.client.post(
-            self.events_url,
-            self.event_payload(event_id=event_id),
-            format="multipart"
-        )
+        with self.captureOnCommitCallbacks(
+            execute=True
+        ) as first_callbacks:
+
+            first = self.client.post(
+                self.events_url,
+                self.event_payload(event_id=event_id),
+                format="multipart"
+            )
+
+            # Commit 이전에는 FCM을 호출하지 않는다.
+            mock_send_notification.assert_not_called()
 
         self.assertEqual(first.status_code, 201)
-        self.assertEqual(second.status_code, 200)
 
         self.assertTrue(first.data["created"])
+
+        # 최초 이벤트의 Commit 콜백은 1개
+        self.assertEqual(len(first_callbacks), 1)
+
+        # 최초 이벤트에 대해서만 FCM 함수 호출
+        mock_send_notification.assert_called_once_with(
+            first.data["id"]
+        )
+
+        # ========================================
+        # 2. 동일 UUID 이벤트 재요청
+        # ========================================
+
+        with self.captureOnCommitCallbacks(
+            execute=True
+        ) as duplicate_callbacks:
+
+            second = self.client.post(
+                self.events_url,
+                self.event_payload(event_id=event_id),
+                format="multipart"
+            )
+
+        self.assertEqual(second.status_code, 200)
+
         self.assertFalse(second.data["created"])
+
+        # 중복 이벤트는 Commit 콜백을 추가하지 않는다.
+        self.assertEqual(len(duplicate_callbacks), 0)
+
+        # 전체 FCM 호출 횟수는 여전히 1회
+        mock_send_notification.assert_called_once_with(
+            first.data["id"]
+        )
+
+        # ========================================
+        # 3. 중복 DB 저장 방지 검증
+        # ========================================
 
         self.assertEqual(
             first.data["id"],
             second.data["id"]
         )
 
-        self.assertEqual(MonitoringEvent.objects.count(), 1)
+        self.assertEqual(
+            MonitoringEvent.objects.count(),
+            1
+        )
+
+        # ========================================
+        # 4. 중복 증거 이미지 저장 방지 검증
+        # ========================================
 
         from pathlib import Path
 
         saved_images = [
-            path for path in Path(self.temp_dir.name).rglob("*")
+            path
+            for path in Path(self.temp_dir.name).rglob("*")
             if path.is_file()
         ]
 
         self.assertEqual(len(saved_images), 1)
+
 
     # ---------- Event list ----------
 
@@ -766,3 +821,88 @@ class MonitoringAPITest(APITestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(DeviceToken.objects.count(), 0)
+
+    def test_31_deactivate_device_token(self):
+
+        self.authenticate(self.admin_token)
+
+        device = DeviceToken.objects.create(
+            user=self.admin_user,
+            token="fcm-test-deactivate",
+            is_active=True
+        )
+
+        response = self.client.delete(
+            self.device_url,
+            {"token": device.token},
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        device.refresh_from_db()
+
+        self.assertFalse(device.is_active)
+
+        self.assertFalse(response.data["is_active"])
+
+    def test_32_cannot_deactivate_other_admin_device(self):
+
+        other_admin = User.objects.create_user(
+            username="other_admin",
+            password="test-password",
+            is_staff=True
+        )
+
+        device = DeviceToken.objects.create(
+            user=other_admin,
+            token="fcm-other-admin-device",
+            is_active=True
+        )
+
+        self.authenticate(self.admin_token)
+
+        response = self.client.delete(
+            self.device_url,
+            {"token": device.token},
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        device.refresh_from_db()
+
+        self.assertTrue(device.is_active)
+
+    def test_33_reactivate_device_token(self):
+
+        self.authenticate(self.admin_token)
+
+        device = DeviceToken.objects.create(
+            user=self.admin_user,
+            token="fcm-test-reactivate",
+            is_active=False
+        )
+
+        response = self.client.post(
+            self.device_url,
+            {"token": device.token},
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        device.refresh_from_db()
+
+        self.assertTrue(device.is_active)
+
+        self.assertTrue(response.data["is_active"])
+
+        self.assertFalse(response.data["created"])
+
+        self.assertEqual(
+            DeviceToken.objects.filter(
+                token=device.token
+            ).count(),
+            1
+        )

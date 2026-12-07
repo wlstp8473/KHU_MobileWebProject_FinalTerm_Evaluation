@@ -382,6 +382,96 @@ public final class MonitoringApiClient {
         );
     }
 
+
+// ========================================
+// 7. FCM 기기 Token 등록 및 해제
+// ========================================
+
+    /**
+     * 현재 관리자 계정에 FCM Token을 등록한다.
+     *
+     * 신규 Token은 생성하고,
+     * 기존 Token은 활성 상태로 갱신한다.
+     */
+    public void registerDeviceToken(
+            String authToken,
+            String fcmToken
+    ) throws IOException, JSONException {
+
+        RequestBody body = createDeviceTokenBody(fcmToken);
+
+        Request request =
+                authenticatedRequest(
+                        endpoint("api/devices/token/"),
+                        authToken
+                )
+                        .post(body)
+                        .build();
+
+        JSONObject response = executeJson(request);
+
+        if (!response.getBoolean("is_active")) {
+
+            throw new IOException(
+                    "Device token registration failed."
+            );
+        }
+    }
+
+    /**
+     * 현재 관리자 계정의 FCM Token을 비활성화한다.
+     */
+    public void deactivateDeviceToken(
+            String authToken,
+            String fcmToken
+    ) throws IOException, JSONException {
+
+        RequestBody body = createDeviceTokenBody(fcmToken);
+
+        Request request =
+                authenticatedRequest(
+                        endpoint("api/devices/token/"),
+                        authToken
+                )
+                        .delete(body)
+                        .build();
+
+        JSONObject response = executeJson(request);
+
+        if (response.getBoolean("is_active")) {
+
+            throw new IOException(
+                    "Device token deactivation failed."
+            );
+        }
+    }
+
+    /**
+     * FCM Token 등록 및 해제에 사용하는 JSON Body.
+     */
+    private RequestBody createDeviceTokenBody(
+            String fcmToken
+    ) throws JSONException {
+
+        if (fcmToken == null
+                || fcmToken.trim().isEmpty()
+                || fcmToken.trim().length() > 512) {
+
+            throw new IllegalArgumentException(
+                    "Invalid FCM device token."
+            );
+        }
+
+        JSONObject json = new JSONObject();
+
+        json.put("token", fcmToken.trim());
+
+        return RequestBody.create(
+                json.toString(),
+                JSON
+        );
+    }
+
     // ========================================
     // 공통 HTTP 요청 처리
     // ========================================

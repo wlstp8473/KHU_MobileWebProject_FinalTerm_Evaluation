@@ -1000,4 +1000,185 @@ public class MonitoringApiClientTest {
                 server.getRequestCount()
         );
     }
+
+    //TEST - FCM Token 등록 요청 검증
+    @Test
+    public void registerDeviceToken_sendsPostRequest()
+            throws Exception {
+
+        String fcmToken = "fcm-test-device-token";
+
+        server.enqueue(
+                new MockResponse()
+                        .setResponseCode(201)
+                        .setHeader(
+                                "Content-Type",
+                                "application/json"
+                        )
+                        .setBody(
+                                "{\"id\":1,"
+                                        + "\"is_active\":true,"
+                                        + "\"created\":true}"
+                        )
+        );
+
+        apiClient.registerDeviceToken(
+                TEST_TOKEN,
+                fcmToken
+        );
+
+        RecordedRequest request =
+                server.takeRequest(
+                        5,
+                        TimeUnit.SECONDS
+                );
+
+        assertNotNull(request);
+
+        assertEquals(
+                "POST",
+                request.getMethod()
+        );
+
+        assertEquals(
+                "/api/devices/token/",
+                request.getPath()
+        );
+
+        assertEquals(
+                "Token " + TEST_TOKEN,
+                request.getHeader("Authorization")
+        );
+
+        JSONObject body = new JSONObject(
+                request.getBody().readUtf8()
+        );
+
+        assertEquals(
+                fcmToken,
+                body.getString("token")
+        );
+    }
+
+    //TEST - FCM Token 해제 요청 검증
+
+    @Test
+    public void deactivateDeviceToken_sendsDeleteRequest()
+            throws Exception {
+
+        String fcmToken = "fcm-test-device-token";
+
+        server.enqueue(
+                new MockResponse()
+                        .setResponseCode(200)
+                        .setHeader(
+                                "Content-Type",
+                                "application/json"
+                        )
+                        .setBody(
+                                "{\"is_active\":false}"
+                        )
+        );
+
+        apiClient.deactivateDeviceToken(
+                TEST_TOKEN,
+                fcmToken
+        );
+
+        RecordedRequest request =
+                server.takeRequest(
+                        5,
+                        TimeUnit.SECONDS
+                );
+
+        assertNotNull(request);
+
+        assertEquals(
+                "DELETE",
+                request.getMethod()
+        );
+
+        assertEquals(
+                "/api/devices/token/",
+                request.getPath()
+        );
+
+        assertEquals(
+                "Token " + TEST_TOKEN,
+                request.getHeader("Authorization")
+        );
+
+        JSONObject body = new JSONObject(
+                request.getBody().readUtf8()
+        );
+
+        assertEquals(
+                fcmToken,
+                body.getString("token")
+        );
+    }
+
+    //TEST - 잘못된 FCM Token 검증
+
+    @Test
+    public void registerDeviceToken_rejectsBlankToken()
+            throws Exception {
+
+        try {
+
+            apiClient.registerDeviceToken(
+                    TEST_TOKEN,
+                    "   "
+            );
+
+            fail("Expected IllegalArgumentException.");
+
+        } catch (IllegalArgumentException expected) {
+
+            assertEquals(
+                    0,
+                    server.getRequestCount()
+            );
+        }
+    }
+
+    //TEST - 인증 실패 응답 검증
+
+    @Test
+    public void registerDeviceToken_handlesUnauthorized()
+            throws Exception {
+
+        server.enqueue(
+                new MockResponse()
+                        .setResponseCode(401)
+                        .setHeader(
+                                "Content-Type",
+                                "application/json"
+                        )
+                        .setBody(
+                                "{\"detail\":\"Invalid token.\"}"
+                        )
+        );
+
+        try {
+
+            apiClient.registerDeviceToken(
+                    TEST_TOKEN,
+                    "fcm-test-device-token"
+            );
+
+            fail("Expected MonitoringApiException.");
+
+        } catch (MonitoringApiException exception) {
+
+            assertEquals(
+                    401,
+                    exception.getStatusCode()
+            );
+
+            assertTrue(
+                    exception.isUnauthorized()
+            );
+        }
+    }
 }

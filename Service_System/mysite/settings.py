@@ -140,3 +140,35 @@ REST_FRAMEWORK = {
     ],
 
 }
+
+# ========================================
+# Firebase Cloud Messaging
+# ========================================
+
+FCM_ENABLED = (
+    os.environ.get("FCM_ENABLED", "False").lower()
+    == "true"
+)
+
+# ========================================
+# Monitoring FCM Logging
+# ========================================
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+
+    "loggers": {
+        "monitoring.fcm_service": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
