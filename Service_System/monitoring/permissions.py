@@ -33,4 +33,7 @@ class IsMonitoringAdmin(BasePermission):
             and user.is_authenticated
             and user.is_active
             and user.is_staff
+            and not user.groups.filter(
+                name="EvaluationViewer"
+            ).exists()
         )

@@ -255,3 +255,68 @@ class MonitoringAdminImageTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+class EvaluationViewerPermissionTest(TestCase):
+
+    def test_evaluation_viewer_api_permission(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+        from types import SimpleNamespace
+
+        from monitoring.permissions import (
+            IsMonitoringAdmin,
+            IsEdgeUser,
+        )
+
+        User = get_user_model()
+
+        viewer = User.objects.create_user(
+            username="test_evaluation_viewer",
+            is_staff=True,
+            is_active=True,
+        )
+
+        group, _ = Group.objects.get_or_create(
+            name="EvaluationViewer"
+        )
+
+        viewer.groups.add(group)
+
+        request = SimpleNamespace(user=viewer)
+
+        self.assertFalse(
+            IsMonitoringAdmin().has_permission(
+                request, None
+            )
+        )
+
+        self.assertFalse(
+            IsEdgeUser().has_permission(
+                request, None
+            )
+        )
+
+    def test_existing_admin_api_permission(self):
+        from django.contrib.auth import get_user_model
+        from types import SimpleNamespace
+
+        from monitoring.permissions import (
+            IsMonitoringAdmin,
+        )
+
+        User = get_user_model()
+
+        admin_user = User.objects.create_user(
+            username="test_operating_admin",
+            is_staff=True,
+            is_superuser=True,
+            is_active=True,
+        )
+
+        request = SimpleNamespace(user=admin_user)
+
+        self.assertTrue(
+            IsMonitoringAdmin().has_permission(
+                request, None
+            )
+        )
